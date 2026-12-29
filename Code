@@ -26,6 +26,9 @@ begin
             s10: if (coin == C5)       state <= s15;
                  else if (coin == C10) state <= s20;
 
+            s15: state <= s0;
+            s20: state <= s0;
+
             default: state <= s0;   // s15, s20, unused states
         endcase
 end
