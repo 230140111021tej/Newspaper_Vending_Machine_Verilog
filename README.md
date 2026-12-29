@@ -5,7 +5,8 @@
 
 ---
 
-![FSM Architecture Diagram](Newspaper_state_diagram.jpeg)
+![FSM Architecture Diagram](state_diagram.jpeg)
+![FSM Architecture Diagram](state_table.jpeg)
 
 ---
 
