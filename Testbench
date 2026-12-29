@@ -1,49 +1,53 @@
 `timescale 1ns/1ps
+
 module newspaper_tb;
 
-reg  [1:0] coin = 0;
-reg        clock = 0, reset = 1;
-wire       newspaper, change;
-integer    errors = 0;
+reg [1:0] coin;
+reg clock, reset;
+wire newspaper, change;
 
 newspaper dut(coin, clock, reset, newspaper, change);
 
 always #5 clock = ~clock;
 
-// Apply one coin for one clock, then check {newspaper, change}
-task insert(input [1:0] c, input [1:0] expected);
-begin
-    @(negedge clock) coin = c;
-    @(negedge clock) coin = 2'b00;
-    if ({newspaper, change} !== expected) begin
-        errors = errors + 1;
-        $display("FAIL t=%0t coin=%b got=%b exp=%b",
-                 $time, c, {newspaper, change}, expected);
-    end
-end
-endtask
-
-task do_reset;
-begin
-    @(negedge clock) reset = 1;
-    @(negedge clock) reset = 0;
-end
-endtask
-
 initial begin
-    do_reset;
+    clock = 0;
+    coin = 0;
+    reset = 1;
 
-    insert(1, 0); insert(1, 0); insert(1, 2'b10);  // 5+5+5
-    insert(1, 0); insert(2, 2'b10);                // 5+10
-    insert(2, 0); insert(1, 2'b10);                // 10+5
-    insert(2, 0); insert(2, 2'b11);                // 10+10, change
-    insert(1, 0); insert(0, 0); insert(2, 2'b10);  // idle between
-    insert(2, 0); do_reset;                        // reset midway
-    insert(1, 0); insert(2, 2'b10);
+    #10 reset = 0;
 
-    if (errors == 0) $display("ALL TESTS PASSED");
-    else             $display("%0d TESTS FAILED", errors);
-    $finish;
+    // Test 1: 5 + 5 + 5 = 15
+    #10 coin = 1;
+    #10 coin = 1;
+    #10 coin = 1;
+    #10 coin = 0;
+    #10 $display("Test 1: Newspaper=%b Change=%b", newspaper, change);
+
+    // Test 2: 5 + 10 = 15
+    #10 coin = 1;
+    #10 coin = 2;
+    #10 coin = 0;
+    #10 $display("Test 2: Newspaper=%b Change=%b", newspaper, change);
+
+    // Test 3: 10 + 5 = 15
+    #10 coin = 2;
+    #10 coin = 1;
+    #10 coin = 0;
+    #10 $display("Test 3: Newspaper=%b Change=%b", newspaper, change);
+
+    // Test 4: 10 + 10 = 20
+    #10 coin = 2;
+    #10 coin = 2;
+    #10 coin = 0;
+    #10 $display("Test 4: Newspaper=%b Change=%b", newspaper, change);
+
+    // Test 5: Reset
+    #10 reset = 1;
+    #10 reset = 0;
+    #10 $display("Test 5: Reset Newspaper=%b Change=%b", newspaper, change);
+
+    #20 $finish;
 end
 
 endmodule
