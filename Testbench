@@ -11,41 +11,42 @@ newspaper dut(coin, clock, reset, newspaper, change);
 always #5 clock = ~clock;
 
 initial begin
+    $dumpfile("newspaper.vcd");
+    $dumpvars(0, newspaper_tb);
+
+    $monitor("Time=%0t | Coin=%b | Reset=%b | Newspaper=%b | Change=%b",
+              $time, coin, reset, newspaper, change);
+
     clock = 0;
     coin = 0;
     reset = 1;
 
     #10 reset = 0;
 
-    // Test 1: 5 + 5 + 5 = 15
+    // Test 1: 5 + 5 + 5
     #10 coin = 1;
     #10 coin = 1;
     #10 coin = 1;
     #10 coin = 0;
-    #10 $display("Test 1: Newspaper=%b Change=%b", newspaper, change);
 
-    // Test 2: 5 + 10 = 15
+    // Test 2: 5 + 10
     #10 coin = 1;
     #10 coin = 2;
     #10 coin = 0;
-    #10 $display("Test 2: Newspaper=%b Change=%b", newspaper, change);
 
-    // Test 3: 10 + 5 = 15
+    // Test 3: 10 + 5
     #10 coin = 2;
     #10 coin = 1;
     #10 coin = 0;
-    #10 $display("Test 3: Newspaper=%b Change=%b", newspaper, change);
 
-    // Test 4: 10 + 10 = 20
+    // Test 4: 10 + 10
     #10 coin = 2;
     #10 coin = 2;
     #10 coin = 0;
-    #10 $display("Test 4: Newspaper=%b Change=%b", newspaper, change);
 
     // Test 5: Reset
     #10 reset = 1;
     #10 reset = 0;
-    #10 $display("Test 5: Reset Newspaper=%b Change=%b", newspaper, change);
 
     #20 $finish;
 end
