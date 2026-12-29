@@ -29,7 +29,7 @@ begin
             s15: state <= s0;
             s20: state <= s0;
 
-            default: state <= s0;   // s15, s20, unused states
+            default: state <= s0;   //  unused states
         endcase
 end
 
